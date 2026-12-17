@@ -1691,15 +1691,220 @@ function toggleSlide() {
   // Slide panel hanya untuk fungsi buka/tutup.
   // Tidak ada tabel laporan yang dimasukkan ke filterPanelContent.
 
-  // ==========================================================
-  // 21. CHART MONITORING (SLIDE PANEL) — LINE CHART
-  //    Mode filter MUTUALLY EXCLUSIVE:
-  //    - Pilih DEPARTEMEN  → chart departemen saja (lokasi di-clear)
-  //    - Pilih LOKASI      → chart lokasi saja (departemen di-clear)
-  //    - Keduanya kosong   → chart semua data bulan tersebut
+      // ==========================================================
+  // 21. CHART MONITORING (SLIDE PANEL) — CANDLESTICK + NEON LINE
+  //     • Red candle = naik (current >= prev)
+  //     • Green candle = turun (current < prev)
+  //     • First candle = netral (slate/gray)
+  //     • Garis line NEON tipis + glow + area fill gradient
+  //     • SMA trendline oranye tetap tampil sebagai tren
   // ==========================================================
 
-  // Kumpulkan data untuk chart berdasarkan filter aktif
+  // ⚡ KONFIGURASI WARNA NEON LINE
+  //    Ganti dua baris ini kalau mau warna lain.
+  //    Neon Purple : #c084fc  → RGB 192, 132, 252
+  //    Neon Blue   : #00f0ff  → RGB 0, 240, 255
+  //    Neon Sky    : #38bdf8  → RGB 56, 189, 248
+  const NEON_LINE_COLOR = "#c084fc";
+  const NEON_LINE_RGB   = "192, 132, 252";
+
+  // Hitung SMA untuk trendline
+  function hitungSMA(values, period) {
+    const out = [];
+    for (let i = 0; i < values.length; i++) {
+      if (i < period - 1) {
+        out.push(null);
+      } else {
+        let s = 0;
+        for (let j = i - period + 1; j <= i; j++) s += values[j];
+        out.push(+(s / period).toFixed(2));
+      }
+    }
+    return out;
+  }
+
+  // Crosshair plugin — garis putus-putus mengikuti kursor
+  const crosshairPlugin = {
+    id: "crosshair",
+    afterDatasetsDraw(chart) {
+      const active = chart.tooltip?.getActiveElements?.();
+      if (!active.length) return;
+
+      const { ctx, chartArea } = chart;
+      const { x, y } = active[0].element;
+
+      ctx.save();
+      ctx.strokeStyle = `rgba(${NEON_LINE_RGB}, 0.55)`;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+
+      ctx.beginPath();
+      ctx.moveTo(x, chartArea.top);
+      ctx.lineTo(x, chartArea.bottom);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(chartArea.left, y);
+      ctx.lineTo(chartArea.right, y);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+  };
+
+  // ==========================================================
+  // NEON GLOW PLUGIN — efek menyala untuk garis line (dataset 0)
+  // ==========================================================
+  const neonLinePlugin = {
+    id: "neonLine",
+    beforeDatasetDraw(chart, args) {
+      if (args.index === 0) {
+        const c = chart.ctx;
+        c.save();
+        c.shadowColor = NEON_LINE_COLOR;
+        c.shadowBlur = 14;       // ← intensitas glow neon (0 = tanpa glow)
+        c.shadowOffsetX = 0;
+        c.shadowOffsetY = 0;
+      }
+    },
+    afterDatasetDraw(chart, args) {
+      if (args.index === 0) {
+        chart.ctx.restore();
+      }
+    }
+  };
+
+  // ==========================================================
+  // CANDLESTICK PLUGIN
+  // Menggambar body + wick seperti candlestick di setiap titik data.
+  // Data hanya 1 nilai (close) → open disimulasikan dari nilai sebelumnya:
+  //   open   = prev day value (hari pertama = current → netral)
+  //   close  = current day value
+  //   high   = max(open, close) + wick
+  //   low    = min(open, close) - wick
+  // Warna:
+  //   • Merah  : close >= open (NAIK)
+  //   • Hijau  : close <  open (TURUN)
+  //   • Slate  : hari pertama (belum ada prev)
+  // ==========================================================
+  const candlestickPlugin = {
+    id: "candlestickMarkers",
+    afterDatasetsDraw(chart) {
+      const dataset = chart.data.datasets[0];
+      if (!dataset || !Array.isArray(dataset.data)) return;
+
+      const meta = chart.getDatasetMeta(0);
+      if (!meta || !Array.isArray(meta.data) || !meta.data.length) return;
+
+      const values = dataset.data;
+      const yScale = chart.scales.y;
+      if (!yScale) return;
+
+      const { ctx, chartArea } = chart;
+
+      // Hitung lebar candle adaptif berdasarkan jarak antar titik
+      const spacing = meta.data.length > 1
+        ? Math.abs(meta.data[1].x - meta.data[0].x)
+        : 30;
+      const candleWidth = Math.max(6, Math.min(16, spacing * 0.45));
+      const wickWidth = Math.max(1.5, candleWidth * 0.18);
+      const wickExtra = Math.max(8, candleWidth * 1.2);
+      const minBody = Math.max(6, candleWidth * 0.5);
+
+      // Clip supaya candle tidak keluar chart area
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(chartArea.left, chartArea.top, chartArea.width, chartArea.height);
+      ctx.clip();
+
+      meta.data.forEach((point, i) => {
+        const current = Number(values[i]);
+        if (!Number.isFinite(current)) return;
+
+        const hasPrev = i > 0 && Number.isFinite(Number(values[i - 1]));
+        const prev = hasPrev ? Number(values[i - 1]) : current;
+
+        // ⚡ Warna: merah untuk NAIK, hijau untuk TURUN
+        let color, colorFill, colorBorder;
+        if (!hasPrev) {
+          // Hari pertama — netral
+          color = "#94a3b8";
+          colorFill = "rgba(148, 163, 184, 0.85)";
+          colorBorder = "#cbd5e1";
+        } else if (current >= prev) {
+          // NAIK → MERAH
+          color = "#ef4444";
+          colorFill = "rgba(239, 68, 68, 0.90)";
+          colorBorder = "#fca5a5";
+        } else {
+          // TURUN → HIJAU
+          color = "#22c55e";
+          colorFill = "rgba(34, 197, 94, 0.90)";
+          colorBorder = "#86efac";
+        }
+
+        const x = point.x;
+        const yCur = point.y;
+        const yPrev = hasPrev ? yScale.getPixelForValue(prev) : yCur;
+
+        let bodyTop = Math.min(yCur, yPrev);
+        let bodyBottom = Math.max(yCur, yPrev);
+
+        // Pastikan body minimal terlihat (untuk data flat)
+        if (bodyBottom - bodyTop < minBody) {
+          const mid = (bodyTop + bodyBottom) / 2;
+          bodyTop = mid - minBody / 2;
+          bodyBottom = mid + minBody / 2;
+        }
+
+        // Wick (extends above & below body)
+        const wickTop = bodyTop - wickExtra;
+        const wickBottom = bodyBottom + wickExtra;
+
+        // ── Gambar WICK (garis vertikal) ──
+        ctx.strokeStyle = color;
+        ctx.lineWidth = wickWidth;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x, wickTop);
+        ctx.lineTo(x, wickBottom);
+        ctx.stroke();
+
+        // ── Gambar BODY (rounded rectangle + glow) ──
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = colorFill;
+        ctx.strokeStyle = colorBorder;
+        ctx.lineWidth = 1;
+
+        const bx = x - candleWidth / 2;
+        const by = bodyTop;
+        const bw = candleWidth;
+        const bh = bodyBottom - bodyTop;
+        const r = Math.min(2.5, bw / 3);
+
+        ctx.beginPath();
+        ctx.moveTo(bx + r, by);
+        ctx.lineTo(bx + bw - r, by);
+        ctx.quadraticCurveTo(bx + bw, by, bx + bw, by + r);
+        ctx.lineTo(bx + bw, by + bh - r);
+        ctx.quadraticCurveTo(bx + bw, by + bh, bx + bw - r, by + bh);
+        ctx.lineTo(bx + r, by + bh);
+        ctx.quadraticCurveTo(bx, by + bh, bx, by + bh - r);
+        ctx.lineTo(bx, by + r);
+        ctx.quadraticCurveTo(bx, by, bx + r, by);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+      });
+
+      ctx.restore();
+    }
+  };
+
+  // Kumpulkan data untuk chart
   function dataUntukChart() {
     const bulan =
       document.getElementById("slideFilterMonth")?.value ||
@@ -1716,9 +1921,6 @@ function toggleSlide() {
       records = records.filter(row => bulanTransaksi(row) === bulan);
     }
 
-    // ⚡ Mutually exclusive: kalau dept diisi, hanya filter dept
-    //    Kalau loc diisi, hanya filter loc
-    //    (keduanya tidak akan terisi bersamaan karena UI clear)
     if (dept) {
       records = records.filter(row => cocokDepartemen(row, dept));
     } else if (loc) {
@@ -1727,21 +1929,23 @@ function toggleSlide() {
       );
     }
 
-    // Group by tanggal → total qty
     const map = new Map();
     records.forEach(row => {
       const tgl = tanggalISO(row);
       if (!tgl) return;
       const qty = qtyTransaksi(row);
-      map.set(tgl, (map.get(tgl) || 0) + qty);
+      const cur = map.get(tgl) || { qty: 0, count: 0 };
+      map.set(tgl, { qty: cur.qty + qty, count: cur.count + 1 });
     });
 
     const dates = [...map.keys()].sort();
 
     return {
       labels: dates.map(d => formatTanggal(d)),
-      values: dates.map(d => map.get(d)),
-      total: dates.reduce((s, d) => s + map.get(d), 0),
+      dates,
+      values: dates.map(d => map.get(d).qty),
+      counts: dates.map(d => map.get(d).count),
+      total: dates.reduce((s, d) => s + map.get(d).qty, 0),
       count: records.length,
       bulan, dept, loc
     };
@@ -1766,7 +1970,6 @@ function toggleSlide() {
     const container = document.getElementById("filterPanelContent");
     if (!container) return;
 
-    // Siapkan struktur DOM sekali saja
     let wrapper = container.querySelector(".chart-wrapper");
     if (!wrapper) {
       container.innerHTML = `
@@ -1784,6 +1987,26 @@ function toggleSlide() {
           <div class="chart-canvas-wrapper">
             <canvas id="bbmChart"></canvas>
           </div>
+          <div class="chart-data-table-wrapper" id="chartDataTableWrapper">
+            <div class="chart-data-table-header">
+              <span class="dot"></span>
+              <span>DATA PER TANGGAL</span>
+            </div>
+            <div class="chart-data-table-scroll">
+              <table class="chart-data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>TANGGAL</th>
+                    <th>TOTAL (L)</th>
+                    <th>TRX</th>
+                    <th>DELTA</th>
+                  </tr>
+                </thead>
+                <tbody id="chartDataBody"></tbody>
+              </table>
+            </div>
+          </div>
           <div class="chart-empty-message" id="chartEmptyMessage" style="display:none;">
             <h3>DATA TIDAK DITEMUKAN</h3>
             <p>Belum ada transaksi untuk filter ini.</p>
@@ -1795,20 +2018,67 @@ function toggleSlide() {
 
     const data = dataUntukChart();
 
-    // Update ringkasan angka
     const trxEl = document.getElementById("chartTotalTrx");
     const litEl = document.getElementById("chartTotalLiter");
     if (trxEl) trxEl.textContent = formatAngka(data.count);
     if (litEl) litEl.textContent = formatAngka(data.total) + " L";
 
-    const canvas   = document.getElementById("bbmChart");
+    const canvas = document.getElementById("bbmChart");
     const emptyMsg = document.getElementById("chartEmptyMessage");
-    if (!canvas) return;
+    const tableWrapper = document.getElementById("chartDataTableWrapper");
+    const tbody = document.getElementById("chartDataBody");
 
-    // Tidak ada data → tampilkan pesan kosong
+    // === UPDATE DATA TABLE ===
+    if (tbody) {
+      if (!data.dates.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" style="text-align:center; color:#6b91b3; padding:20px;">
+              Tidak ada data
+            </td>
+          </tr>
+        `;
+      } else {
+        const rows = data.dates.map((d, i) => ({
+          date: d,
+          label: data.labels[i],
+          value: data.values[i],
+          count: data.counts[i],
+          delta: i > 0 ? data.values[i] - data.values[i - 1] : null
+        })).reverse();
+
+        tbody.innerHTML = rows.map((row, idx) => {
+          let deltaHtml;
+          if (row.delta === null) {
+            deltaHtml = `<span style="color:#6b91b3;">—</span>`;
+          } else if (row.delta > 0) {
+            // Naik → merah (konsisten dengan candle)
+            deltaHtml = `<span style="color:#ef4444;">▲ ${formatAngka(row.delta)}</span>`;
+          } else if (row.delta < 0) {
+            // Turun → hijau (konsisten dengan candle)
+            deltaHtml = `<span style="color:#22c55e;">▼ ${formatAngka(Math.abs(row.delta))}</span>`;
+          } else {
+            deltaHtml = `<span style="color:#9fc4e0;">▬ 0</span>`;
+          }
+
+          return `
+            <tr>
+              <td class="col-idx">${data.dates.length - idx}</td>
+              <td class="col-date">${row.label}</td>
+              <td class="col-num">${formatAngka(row.value)}</td>
+              <td class="col-trx">${row.count}</td>
+              <td class="col-delta">${deltaHtml}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    // === EMPTY STATE ===
     if (!data.labels.length) {
-      canvas.style.display = "none";
+      if (canvas) canvas.style.display = "none";
       if (emptyMsg) emptyMsg.style.display = "block";
+      if (tableWrapper) tableWrapper.style.display = "none";
       if (chartInstance) {
         chartInstance.destroy();
         chartInstance = null;
@@ -1816,11 +2086,13 @@ function toggleSlide() {
       return;
     }
 
-    canvas.style.display = "block";
+    if (canvas) canvas.style.display = "block";
     if (emptyMsg) emptyMsg.style.display = "none";
+    if (tableWrapper) tableWrapper.style.display = "block";
 
+    if (!canvas) return;
     if (typeof Chart === "undefined") {
-      console.warn("Chart.js belum dimuat. Chart tidak dapat ditampilkan.");
+      console.warn("Chart.js belum dimuat.");
       return;
     }
 
@@ -1828,49 +2100,79 @@ function toggleSlide() {
 
     const ctx = canvas.getContext("2d");
 
-    // ⚡ Gradient fill area di bawah line
-    const fillGradient = ctx.createLinearGradient(0, 0, 0, 320);
-    fillGradient.addColorStop(0, "rgba(77, 208, 255, 0.45)");
-    fillGradient.addColorStop(1, "rgba(77, 208, 255, 0.02)");
+    // === SMA TRENDLINE ===
+    const smaPeriod = Math.min(3, Math.max(2, Math.floor(data.values.length / 3)));
+    const trendValues = data.values.length >= 3
+      ? hitungSMA(data.values, smaPeriod)
+      : null;
 
+    // ⚡ GRADIENT FILL AREA DI BAWAH GARIS NEON
+    const fillGradient = ctx.createLinearGradient(0, 0, 0, 320);
+    fillGradient.addColorStop(0, `rgba(${NEON_LINE_RGB}, 0.18)`);
+    fillGradient.addColorStop(1, `rgba(${NEON_LINE_RGB}, 0.01)`);
+
+    // ⚡ MAIN DATASET: GARIS LINE NEON TIPIS
+    const datasets = [{
+      label: "Total Konsumsi BBM (L)",
+      data: data.values,
+      borderColor: NEON_LINE_COLOR,
+      backgroundColor: fillGradient,
+      borderWidth: 1.4,               // ← tipis (sebelumnya 2.5)
+      borderCapStyle: "round",
+      borderJoinStyle: "round",
+      fill: true,
+      tension: 0.25,
+      pointRadius: 0,
+      pointHoverRadius: 0,
+      hitRadius: 20,
+      order: 2
+    }];
+
+    if (trendValues) {
+      datasets.push({
+        label: `Trend SMA (${smaPeriod})`,
+        data: trendValues,
+        borderColor: "#f59e0b",
+        backgroundColor: "transparent",
+        borderWidth: 1.6,
+        borderDash: [6, 4],
+        fill: false,
+        tension: 0.4,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        pointHoverBackgroundColor: "#f59e0b",
+        pointHoverBorderColor: "#ffffff",
+        pointHoverBorderWidth: 2,
+        order: 1
+      });
+    }
+
+    // Plugin order:
+    //   • neonLinePlugin  → glow garis line (dataset 0)
+    //   • candlestickPlugin → gambar candle di atas
+    //   • crosshairPlugin → crosshair paling atas
     chartInstance = new Chart(ctx, {
       type: "line",
-      data: {
-        labels: data.labels,
-        datasets: [{
-          label: "Total Konsumsi BBM (L)",
-          data: data.values,
-          borderColor: "#4dd0ff",
-          backgroundColor: fillGradient,
-          borderWidth: 3,
-          fill: true,
-          tension: 0.35,
-          pointBackgroundColor: "#4dd0ff",
-          pointBorderColor: "#ffffff",
-          pointBorderWidth: 2,
-          pointRadius: 5,
-          pointHoverRadius: 8,
-          pointHoverBackgroundColor: "#ffffff",
-          pointHoverBorderColor: "#4dd0ff",
-          pointHoverBorderWidth: 3
-        }]
-      },
+      data: { labels: data.labels, datasets },
+      plugins: [neonLinePlugin, candlestickPlugin, crosshairPlugin],
       options: {
         responsive: true,
         maintainAspectRatio: false,
         animation: { duration: 600, easing: "easeOutQuart" },
-        interaction: {
-          mode: "index",
-          intersect: false
+        interaction: { mode: "index", intersect: false },
+        layout: {
+          padding: { top: 12, bottom: 4 }
         },
         plugins: {
           legend: {
             labels: {
               color: "#eaf6ff",
-              font: { weight: "bold", size: 12 },
+              font: { weight: "bold", size: 11 },
               usePointStyle: true,
               pointStyle: "circle",
-              padding: 14
+              padding: 14,
+              // Sembunyikan legend untuk main dataset (candle-nya sendiri)
+              filter: item => item.text !== "Total Konsumsi BBM (L)"
             }
           },
           title: {
@@ -1881,15 +2183,38 @@ function toggleSlide() {
             padding: { bottom: 12 }
           },
           tooltip: {
-            backgroundColor: "rgba(10, 30, 55, 0.95)",
-            borderColor: "#4dd0ff",
+            backgroundColor: "rgba(8, 20, 40, 0.96)",
+            borderColor: NEON_LINE_COLOR,
             borderWidth: 1,
-            titleColor: "#eaf6ff",
+            titleColor: NEON_LINE_COLOR,
             bodyColor: "#eaf6ff",
-            padding: 10,
-            displayColors: false,
+            padding: 12,
+            displayColors: true,
+            titleFont: { size: 12, weight: "bold" },
+            bodyFont: { size: 12 },
             callbacks: {
-              label: ctx => `Total: ${formatAngka(ctx.parsed.y)} L`
+              label: ctx => {
+                const v = ctx.parsed.y;
+                if (v === null || v === undefined) return null;
+                const prefix = ctx.dataset.label.includes("Trend")
+                  ? "Trend: "
+                  : "Total: ";
+                return `${prefix}${formatAngka(v)} L`;
+              },
+              afterBody: items => {
+                const i = items[0]?.dataIndex;
+                if (i === undefined) return "";
+                const count = data.counts[i];
+                const delta = i > 0 ? data.values[i] - data.values[i - 1] : null;
+
+                const lines = [`Jumlah transaksi: ${count}`];
+                if (delta !== null) {
+                  if (delta > 0) lines.push(`▲ Naik: ${formatAngka(delta)} L`);
+                  else if (delta < 0) lines.push(`▼ Turun: ${formatAngka(Math.abs(delta))} L`);
+                  else lines.push(`▬ Flat`);
+                }
+                return lines;
+              }
             }
           }
         },
@@ -1899,24 +2224,29 @@ function toggleSlide() {
               color: "#9fc4e0",
               maxRotation: 45,
               minRotation: 0,
-              font: { size: 11 }
+              font: { size: 10, family: "'JetBrains Mono', monospace" }
             },
-            grid: { color: "rgba(120, 190, 255, 0.08)" }
+            grid: {
+              color: "rgba(120, 190, 255, 0.06)",
+              borderDash: [3, 3]
+            }
           },
           y: {
             beginAtZero: true,
             ticks: {
               color: "#9fc4e0",
               callback: v => formatAngka(v),
-              font: { size: 11 }
+              font: { size: 10, family: "'JetBrains Mono', monospace" }
             },
-            grid: { color: "rgba(120, 190, 255, 0.15)" }
+            grid: {
+              color: "rgba(120, 190, 255, 0.10)",
+              borderDash: [3, 3]
+            }
           }
         }
       }
     });
   }
-
   // Pasang listener untuk dropdown filter chart
   // ⚡ Mode mutually exclusive:
   //    pilih DEPARTEMEN → otomatis kosongkan TEMPAT PENGISIAN
