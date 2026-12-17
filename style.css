@@ -1778,3 +1778,87 @@ body::before {
     padding-right: 10px !important;
   }
 }
+
+/* =====================================================
+   TOMBOL DOWNLOAD EXCEL (PENGGANTI "CONTROL FILTER")
+===================================================== */
+.filter-download-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 12px 22px;
+
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+
+  border: 1px solid rgba(180, 230, 255, 0.75);
+  border-radius: 10px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(60, 145, 210, 0.65) 0%,
+    rgba(20, 80, 140, 0.95) 55%,
+    rgba(8, 35, 67, 0.98) 100%
+  );
+
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.22),
+    inset 0 -3px 6px rgba(0, 20, 50, 0.45),
+    0 5px 16px rgba(0, 0, 0, 0.35),
+    0 0 18px rgba(77, 208, 255, 0.28);
+
+  cursor: pointer;
+  transition: all .3s var(--ease-out, ease);
+}
+
+.filter-download-btn .dl-icon {
+  font-size: 15px;
+  line-height: 1;
+  filter: drop-shadow(0 0 6px rgba(77, 208, 255, 0.55));
+}
+
+.filter-download-btn:hover {
+  border-color: var(--accent-cyan, #4dd0ff);
+  background: linear-gradient(
+    145deg,
+    rgba(85, 175, 240, 0.85) 0%,
+    rgba(30, 100, 165, 1) 55%,
+    rgba(12, 50, 90, 1) 100%
+  );
+
+  transform: translateY(-2px);
+
+  box-shadow:
+    inset 0 2px 5px rgba(255, 255, 255, 0.35),
+    inset 0 -3px 6px rgba(0, 20, 50, 0.55),
+    0 8px 22px rgba(0, 0, 0, 0.45),
+    0 0 30px rgba(77, 208, 255, 0.65);
+}
+
+.filter-download-btn:active {
+  transform: translateY(1px);
+}
+
+.filter-download-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+  transform: none;
+}
+
+/* Mobile: tombol tetap tampil, ukuran menyesuaikan */
+@media (max-width: 700px) {
+  .filter-download-btn {
+    padding: 9px 14px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    gap: 6px;
+  }
+
+  .filter-download-btn .dl-icon {
+    font-size: 13px;
+  }
+}
