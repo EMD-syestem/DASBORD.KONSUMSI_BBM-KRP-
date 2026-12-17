@@ -1604,3 +1604,177 @@ body::before {
     max-height: 200px;
   }
 }
+
+/* =====================================================
+   FIX SCROLL SLIDE PANEL — AGAR TABEL DI BAWAH CHART TERLIHAT
+===================================================== */
+
+.slide-panel {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+/* Header & filter tidak boleh ikut menyusut */
+.slide-panel > .filter-panel-header,
+.slide-panel > .filter-control-grid {
+  flex-shrink: 0;
+}
+
+/* Konten chart jangan dikunci ke sisa tinggi layar */
+.slide-panel > .filter-panel-content {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow: visible !important;
+  margin-bottom: 24px;
+}
+
+/* Wrapper chart mengikuti tinggi konten natural */
+.chart-wrapper {
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 18px 18px 24px !important;
+}
+
+/* Chart diberi tinggi tetap supaya tidak menekan/menutupi tabel */
+.chart-canvas-wrapper {
+  flex: 0 0 auto !important;
+  height: 380px !important;
+  min-height: 340px !important;
+}
+
+/* Tabel selalu berada di bawah chart dan ikut ter-scroll */
+.chart-data-table-wrapper {
+  flex: 0 0 auto !important;
+  margin-top: 4px;
+}
+
+/* Tabel punya scroll internal jika barisnya banyak */
+.chart-data-table-scroll {
+  max-height: 300px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 700px) {
+  .slide-panel {
+    padding: 16px;
+  }
+
+  .chart-wrapper {
+    padding: 12px 12px 20px !important;
+  }
+
+  .chart-canvas-wrapper {
+    height: 300px !important;
+    min-height: 280px !important;
+  }
+
+  .chart-data-table-scroll {
+    max-height: 240px;
+  }
+
+  .slide-panel > .filter-panel-content {
+    margin-bottom: 16px;
+  }
+}
+
+/* =====================================================
+   FIX ALIGNMENT TABLE DATA PER TANGGAL
+   - Samakan alignment header & isi
+   - Kunci proporsi lebar kolom agar tersusun rapi
+===================================================== */
+
+.chart-data-table {
+  width: 100%;
+  table-layout: fixed;              /* kunci lebar kolom */
+  border-collapse: collapse;
+}
+
+/* ===== KOLOM 1: # ===== */
+.chart-data-table th:nth-child(1),
+.chart-data-table td:nth-child(1) {
+  width: 6%;
+  text-align: center !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+
+/* ===== KOLOM 2: TANGGAL ===== */
+.chart-data-table th:nth-child(2),
+.chart-data-table td:nth-child(2) {
+  width: 22%;
+  text-align: left !important;
+  padding-left: 16px !important;
+}
+
+/* ===== KOLOM 3: TOTAL (L) ===== */
+.chart-data-table th:nth-child(3),
+.chart-data-table td:nth-child(3) {
+  width: 24%;
+  text-align: right !important;
+  padding-right: 18px !important;
+}
+
+/* ===== KOLOM 4: TRX ===== */
+.chart-data-table th:nth-child(4),
+.chart-data-table td:nth-child(4) {
+  width: 14%;
+  text-align: center !important;
+}
+
+/* ===== KOLOM 5: DELTA ===== */
+.chart-data-table th:nth-child(5),
+.chart-data-table td:nth-child(5) {
+  width: 34%;
+  text-align: right !important;
+  padding-right: 24px !important;
+}
+
+/* Sticky header pakai TH langsung (lebih stabil di semua browser) */
+.chart-data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #0a1e37;
+  white-space: nowrap;
+}
+
+/* Pastikan kelas body tidak menimpa alignment kolom */
+.chart-data-table .col-idx,
+.chart-data-table .col-date,
+.chart-data-table .col-num,
+.chart-data-table .col-trx,
+.chart-data-table .col-delta {
+  vertical-align: middle;
+}
+
+/* ===== MOBILE: sesuaikan lebar kolom ===== */
+@media (max-width: 700px) {
+  .chart-data-table th:nth-child(1),
+  .chart-data-table td:nth-child(1) { width: 10%; }
+
+  .chart-data-table th:nth-child(2),
+  .chart-data-table td:nth-child(2) {
+    width: 26%;
+    padding-left: 8px !important;
+  }
+
+  .chart-data-table th:nth-child(3),
+  .chart-data-table td:nth-child(3) {
+    width: 20%;
+    padding-right: 8px !important;
+  }
+
+  .chart-data-table th:nth-child(4),
+  .chart-data-table td:nth-child(4) { width: 12%; }
+
+  .chart-data-table th:nth-child(5),
+  .chart-data-table td:nth-child(5) {
+    width: 32%;
+    padding-right: 10px !important;
+  }
+}
