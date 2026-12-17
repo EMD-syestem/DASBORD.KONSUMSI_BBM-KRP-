@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Dasbord BBM KRP</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Konsumsi BBM KRP Jambi</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+  <header class="dashboard-header">
+    <h1>DASBORD KONSUMSI BBM KRP FIELD &amp; KRP ZONA 1 JAMBI</h1>
+  </header>
+
+  <div class="filter-area">
+    <label for="filterMonth">Pilih Bulan :</label>
+    <input type="month" id="filterMonth">
+  </div>
+
+  <!-- REKAP TEMPAT PENGISIAN -->
+  <div class="section-title">
+    REKAP BBM PER TEMPAT PENGISIAN
+  </div>
+
+  <div class="location-grid">
+
+    <div class="glass-card">
+      <h3>SPBI-KAS</h3>
+      <div class="card-value" id="totalSPBIKAS">—</div>
+      <div class="card-unit">Liter</div>
+    </div>
+
+    <div class="glass-card">
+      <h3>SPBI-KTT</h3>
+      <div class="card-value" id="totalSPBIKTT">—</div>
+      <div class="card-unit">Liter</div>
+    </div>
+
+    <div class="glass-card">
+      <h3>SPBI-TEMPINO</h3>
+      <div class="card-value" id="totalSPBITEMPINO">—</div>
+      <div class="card-unit">Liter</div>
+    </div>
+
+    <div class="glass-card">
+      <h3>SPBI-BAJUBANG</h3>
+      <div class="card-value" id="totalSPBIBAJUBANG">—</div>
+      <div class="card-unit">Liter</div>
+    </div>
+ 
+    <div class="glass-card">
+      <h3>SPBU UMUM</h3>
+      <div class="card-value" id="totalSPBUUMUM">—</div>
+      <div class="card-unit">Liter</div>
+    </div>
+
+  </div>
+
+  <!-- REKAP DEPARTEMEN -->
+  <div class="section-title">
+    RINGKASAN KONSUMSI BBM PERDEPARTEMENT
+  </div>
+
+  <div class="department-grid">
+
+    <div class="glass-card">
+      <h3>DEPARTEMENT SCM-POOL</h3>
+      <div class="card-value" id="totalSCMPOOL">—</div>
+      <div class="card-unit">Liter</div>
+    </div>
+
+    <div class="glass-card">
+      <h3>DEPARTEMENT RAM</h3>
+      <div class="card-value" id="totalRAM">—</div>
+      <div class="card-unit">Liter</div>
+    </div>
+
+    <div class="glass-card">
+      <h3>DEPARTEMENT WOWS</h3>
+      <div class="card-value" id="totalWOWS">—</div>
+      <div class="card-unit">Liter</div>
+    </div>
+
+    <div class="glass-card">
+      <h3>DEPARTEMENT PRODUKSI</h3>
+      <div class="card-value" id="totalPRODUKSI">—</div>
+      <div class="card-unit">Liter</div>
+    </div>
+
+    <div class="glass-card">
+      <h3>DEPARTEMENT HHSE / SECURITY</h3>
+      <div class="card-value" id="totalHHSE">—</div>
+      <div class="card-unit">Liter</div>
+    </div>
+
+    <div class="glass-card">
+      <h3>DEPARTEMENT MANAGEMENT ZONA1</h3>
+      <div class="card-value" id="totalMANAGEMENT">—</div>
+      <div class="card-unit">Liter</div>
+    </div>
+
+    <div class="glass-card">
+      <h3>DEPARTEMENT AMBULANCE</h3>
+      <div class="card-value" id="totalAMBULANCE">—</div>
+      <div class="card-unit">Liter</div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- TOMBOL SLIDE -->
+<button class="slide-toggle" id="slideToggle"
+        onclick="toggleSlide()"
+        aria-label="Buka filter"
+        aria-expanded="false"
+        aria-controls="slidePanel">
+  <span id="arrowIcon">❮</span>
+</button>
+
+<!-- PANEL FILTER FULL SCREEN -->
+<aside class="slide-panel" id="slidePanel" role="dialog" aria-label="Panel filter">
+
+  <div class="filter-panel-header">
+    <div>
+      <h2>CHART MONITORING KONSUMSI BBM KRP</h2>
+      <p>FUEL EFFICIENCY MONITORING SYSTEM</p>
+    </div>
+    <div class="filter-status">CONTROL FILTER</div>
+  </div>
+
+  <!-- TIGA DROPDOWN FILTER -->
+  <div class="filter-control-grid">
+
+    <div class="filter-control">
+      <label for="slideFilterMonth">PILIH BULAN</label>
+      <input type="month" id="slideFilterMonth">
+    </div>
+
+    <div class="filter-control">
+      <label for="filterDepartment">PILIH DEPARTEMEN</label>
+      <select id="filterDepartment">
+        <option value="">SEMUA DEPARTEMEN</option>
+        <option value="SCM-POOL">SCM-POOL</option>
+        <option value="RAM">RAM</option>
+        <option value="WOWS">WOWS</option>
+        <option value="PRODUKSI">PRODUKSI</option>
+        <option value="HHSE / SECURITY">HHSE / SECURITY</option>
+        <option value="MANAGEMENT ZONA1">MANAGEMENT ZONA 1</option>
+        <option value="AMBULANCE">AMBULANCE</option>
+      </select>
+    </div>
+
+    <div class="filter-control">
+      <label for="filterLocation">TEMPAT PENGISIAN</label>
+      <select id="filterLocation">
+        <option value="">SEMUA TEMPAT PENGISIAN</option>
+        <option value="SPBI-KAS">SPBI-KAS</option>
+        <option value="SPBI-KTT">SPBI-KTT</option>
+        <option value="SPBI-TEMPINO">SPBI-TEMPINO</option>
+        <option value="SPBI-BAJUBANG">SPBI-BAJUBANG</option>
+        <option value="SPBI-SGC">SPBI-SGC</option>
+        <option value="SPBU UMUM">SPBU UMUM</option>
+      </select>
+    </div>
+
+  </div>
+
+  <!-- AREA KONTEN FILTER -->
+  <div class="filter-panel-content" id="filterPanelContent"></div>
+
+</aside>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>
