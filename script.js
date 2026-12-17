@@ -55,10 +55,7 @@ function toggleSlide() {
     return;
   }
 
-  const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_ANON_KEY
-  );
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   // ==========================================================
   // 2. DATA DAN STATUS
@@ -98,12 +95,12 @@ function toggleSlide() {
 
   const daftarDepartemen = {
     "SCM-POOL": "totalSCMPOOL",
-    "RAM": "totalRAM",
-    "WOWS": "totalWOWS",
-    "PRODUKSI": "totalPRODUKSI",
+    RAM: "totalRAM",
+    WOWS: "totalWOWS",
+    PRODUKSI: "totalPRODUKSI",
     "HHSE / SECURITY": "totalHHSE",
     "MANAGEMENT ZONA1": "totalMANAGEMENT",
-    "AMBULANCE": "totalAMBULANCE"
+    AMBULANCE: "totalAMBULANCE"
   };
 
   // ==========================================================
@@ -122,21 +119,23 @@ function toggleSlide() {
   }
 
   function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    })[char]);
+    return String(value ?? "").replace(
+      /[&<>"']/g,
+      (char) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        }[char])
+    );
   }
 
   function angka(value) {
     if (typeof value === "number") return value;
 
-    const parsed = Number(
-      String(value ?? "0").replace(",", ".")
-    );
+    const parsed = Number(String(value ?? "0").replace(",", "."));
 
     return Number.isFinite(parsed) ? parsed : 0;
   }
@@ -151,11 +150,7 @@ function toggleSlide() {
     if (!obj) return "";
 
     for (const nama of kandidat) {
-      if (
-        obj[nama] !== undefined &&
-        obj[nama] !== null &&
-        obj[nama] !== ""
-      ) {
+      if (obj[nama] !== undefined && obj[nama] !== null && obj[nama] !== "") {
         return obj[nama];
       }
     }
@@ -165,7 +160,7 @@ function toggleSlide() {
 
     for (const nama of kandidat) {
       const ditemukan = keys.find(
-        key => key.toLowerCase() === nama.toLowerCase()
+        (key) => key.toLowerCase() === nama.toLowerCase()
       );
 
       if (
@@ -182,12 +177,7 @@ function toggleSlide() {
   }
 
   function tanggalTransaksi(row) {
-    return ambilField(row, [
-      "tanggal",
-      "date",
-      "Date",
-      "tgl"
-    ]);
+    return ambilField(row, ["tanggal", "date", "Date", "tgl"]);
   }
 
   function tanggalISO(row) {
@@ -203,12 +193,7 @@ function toggleSlide() {
   }
 
   function namaDriverTransaksi(row) {
-    return ambilField(row, [
-      "driver",
-      "nama_driver",
-      "namaDriver",
-      "Driver"
-    ]);
+    return ambilField(row, ["driver", "nama_driver", "namaDriver", "Driver"]);
   }
 
   function nopolTransaksi(row) {
@@ -231,13 +216,15 @@ function toggleSlide() {
   }
 
   function qtyTransaksi(row) {
-    return angka(ambilField(row, [
-      "qty",
-      "QTY (L)",
-      "qty_l",
-      "total_pengisian",
-      "jumlah_liter"
-    ]));
+    return angka(
+      ambilField(row, [
+        "qty",
+        "QTY (L)",
+        "qty_l",
+        "total_pengisian",
+        "jumlah_liter"
+      ])
+    );
   }
 
   function formatTanggal(value) {
@@ -265,9 +252,7 @@ function toggleSlide() {
         .range(mulai, mulai + ukuranHalaman - 1);
 
       if (error) {
-        throw new Error(
-          `Tabel ${namaTabel}: ${error.message}`
-        );
+        throw new Error(`Tabel ${namaTabel}: ${error.message}`);
       }
 
       if (data?.length) hasil.push(...data);
@@ -285,7 +270,7 @@ function toggleSlide() {
   function bangunPetaDriver() {
     petaDriver = new Map();
 
-    dataDriver.forEach(driver => {
+    dataDriver.forEach((driver) => {
       const nama = ambilField(driver, [
         "nama_driver",
         "namaDriver",
@@ -352,11 +337,7 @@ function toggleSlide() {
     if (!aktual || !target) return false;
 
     // MANAGEMENT = SCM-ZONA 1 JAMBI
-    const targetManagement = [
-      "MANAGEMENTZONA1",
-      "SCMZONA1JAMBI",
-      "SCMZONA1"
-    ];
+    const targetManagement = ["MANAGEMENTZONA1", "SCMZONA1JAMBI", "SCMZONA1"];
 
     if (targetManagement.includes(target)) {
       return [
@@ -407,9 +388,7 @@ function toggleSlide() {
 
     if (!bulan) return records;
 
-    return records.filter(row =>
-      bulanTransaksi(row) === bulan
-    );
+    return records.filter((row) => bulanTransaksi(row) === bulan);
   }
 
   // ==========================================================
@@ -419,9 +398,7 @@ function toggleSlide() {
   function renderTotalSPBI(records) {
     Object.entries(daftarSPBI).forEach(([lokasi, id]) => {
       const total = records
-        .filter(row =>
-          kunci(lokasiTransaksi(row)) === kunci(lokasi)
-        )
+        .filter((row) => kunci(lokasiTransaksi(row)) === kunci(lokasi))
         .reduce((sum, row) => sum + qtyTransaksi(row), 0);
 
       const element = document.getElementById(id);
@@ -439,7 +416,7 @@ function toggleSlide() {
   function renderTotalDepartemen(records) {
     Object.entries(daftarDepartemen).forEach(([department, id]) => {
       const total = records
-        .filter(row => cocokDepartemen(row, department))
+        .filter((row) => cocokDepartemen(row, department))
         .reduce((sum, row) => sum + qtyTransaksi(row), 0);
 
       const element = document.getElementById(id);
@@ -538,7 +515,7 @@ function toggleSlide() {
         bukaLaporan("location", nama);
       });
 
-      card.addEventListener("keydown", event => {
+      card.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           bukaLaporan("location", nama);
@@ -561,7 +538,7 @@ function toggleSlide() {
         bukaLaporan("department", nama);
       });
 
-      card.addEventListener("keydown", event => {
+      card.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           bukaLaporan("department", nama);
@@ -578,14 +555,13 @@ function toggleSlide() {
     let records = filterBulan(transaksiBBM);
 
     if (jenisLaporanAktif === "location") {
-      records = records.filter(row =>
-        kunci(lokasiTransaksi(row)) ===
-        kunci(nilaiLaporanAktif)
+      records = records.filter(
+        (row) => kunci(lokasiTransaksi(row)) === kunci(nilaiLaporanAktif)
       );
     }
 
     if (jenisLaporanAktif === "department") {
-      records = records.filter(row =>
+      records = records.filter((row) =>
         cocokDepartemen(row, nilaiLaporanAktif)
       );
     }
@@ -593,22 +569,22 @@ function toggleSlide() {
     if (filterCariAktif) {
       const query = kunci(filterCariAktif);
 
-      records = records.filter(row => {
+      records = records.filter((row) => {
         const gabungan = [
           tanggalISO(row),
           nopolTransaksi(row),
           namaDriverTransaksi(row),
           lokasiTransaksi(row),
           departemenTransaksi(row)
-        ].map(kunci).join(" ");
+        ]
+          .map(kunci)
+          .join(" ");
 
         return gabungan.includes(query);
       });
     }
 
-    return records.sort((a, b) =>
-      tanggalISO(b).localeCompare(tanggalISO(a))
-    );
+    return records.sort((a, b) => tanggalISO(b).localeCompare(tanggalISO(a)));
   }
 
   // ==========================================================
@@ -618,15 +594,16 @@ function toggleSlide() {
   function barisTabel(records) {
     const laporanSPBI = jenisLaporanAktif === "location";
 
-    return records.map(row => {
-      const tanggal = escapeHTML(formatTanggal(tanggalISO(row)));
-      const nopol = escapeHTML(nopolTransaksi(row) || "-");
-      const driverName = namaDriverTransaksi(row) || "-";
-      const driverSafe = escapeHTML(driverName);
-      const qty = formatAngka(qtyTransaksi(row));
+    return records
+      .map((row) => {
+        const tanggal = escapeHTML(formatTanggal(tanggalISO(row)));
+        const nopol = escapeHTML(nopolTransaksi(row) || "-");
+        const driverName = namaDriverTransaksi(row) || "-";
+        const driverSafe = escapeHTML(driverName);
+        const qty = formatAngka(qtyTransaksi(row));
 
-      if (laporanSPBI) {
-        return `
+        if (laporanSPBI) {
+          return `
           <tr>
             <td>${tanggal}</td>
             <td>${nopol}</td>
@@ -635,12 +612,12 @@ function toggleSlide() {
             <td class="number-cell">${qty}</td>
           </tr>
         `;
-      }
+        }
 
-      const driver = cariDataDriver(driverName);
-      const photo = driver?.photo || "";
+        const driver = cariDataDriver(driverName);
+        const photo = driver?.photo || "";
 
-      return `
+        return `
         <tr>
           <td>${tanggal}</td>
           <td>${nopol}</td>
@@ -658,7 +635,8 @@ function toggleSlide() {
           <td class="number-cell">${qty}</td>
         </tr>
       `;
-    }).join("");
+      })
+      .join("");
   }
 
   // ==========================================================
@@ -673,9 +651,7 @@ function toggleSlide() {
     const records = dataUntukLaporan();
     const laporanSPBI = jenisLaporanAktif === "location";
 
-    const totalLiter = records.reduce(
-      (sum, row) => sum + qtyTransaksi(row), 0
-    );
+    const totalLiter = records.reduce((sum, row) => sum + qtyTransaksi(row), 0);
 
     const judul = laporanSPBI
       ? `LAPORAN PENGISIAN ${nilaiLaporanAktif}`
@@ -786,7 +762,7 @@ function toggleSlide() {
     // Event filter bulan pada frame laporan
     document
       .getElementById("reportMonthFilter")
-      ?.addEventListener("change", event => {
+      ?.addEventListener("change", (event) => {
         filterBulanAktif = event.target.value;
 
         const mainMonth = document.getElementById("filterMonth");
@@ -803,7 +779,7 @@ function toggleSlide() {
     // Event pencarian
     document
       .getElementById("reportSearchInput")
-      ?.addEventListener("input", event => {
+      ?.addEventListener("input", (event) => {
         filterCariAktif = event.target.value;
         renderTabelDetail();
       });
@@ -829,7 +805,6 @@ function toggleSlide() {
   // ==========================================================
 
   async function downloadExcel() {
-
     if (typeof ExcelJS === "undefined") {
       console.error("Library ExcelJS belum dimuat.");
       alert("Library Excel belum dimuat. Silakan refresh halaman.");
@@ -848,9 +823,7 @@ function toggleSlide() {
       ? `LAPORAN PENGISIAN ${nilaiLaporanAktif}`
       : `LAPORAN DEPARTEMEN ${nilaiLaporanAktif}`;
 
-    const totalLiter = records.reduce(
-      (sum, row) => sum + qtyTransaksi(row), 0
-    );
+    const totalLiter = records.reduce((sum, row) => sum + qtyTransaksi(row), 0);
 
     const periode = bulanTerpilih() || "Semua Bulan";
 
@@ -860,7 +833,6 @@ function toggleSlide() {
     // ========================================================
 
     function normalisasiFotoUrl(url) {
-
       let fotoUrl = String(url || "").trim();
 
       if (!fotoUrl) {
@@ -868,16 +840,12 @@ function toggleSlide() {
       }
 
       try {
-
         const parsedUrl = new URL(fotoUrl);
 
         // RAW GITHUB:
         // https://raw.githubusercontent.com/user/repo/main/foto.png?raw=true
 
-        if (
-          parsedUrl.hostname === "raw.githubusercontent.com"
-        ) {
-
+        if (parsedUrl.hostname === "raw.githubusercontent.com") {
           // Hapus parameter ?raw=true
           parsedUrl.search = "";
           parsedUrl.hash = "";
@@ -892,7 +860,6 @@ function toggleSlide() {
           parsedUrl.hostname === "github.com" &&
           parsedUrl.pathname.includes("/blob/")
         ) {
-
           const pathRaw = parsedUrl.pathname
             .replace(/^\/+/, "")
             .replace("/blob/", "/");
@@ -901,9 +868,7 @@ function toggleSlide() {
         }
 
         return fotoUrl;
-
       } catch (err) {
-
         console.warn(
           "URL foto tidak dapat dinormalisasi:",
           fotoUrl,
@@ -919,7 +884,6 @@ function toggleSlide() {
     // ========================================================
 
     async function convertFotoKeJpeg(photoUrl) {
-
       if (!photoUrl) {
         throw new Error("URL foto kosong.");
       }
@@ -932,26 +896,17 @@ function toggleSlide() {
       let response;
 
       try {
-
         response = await fetch(directUrl, {
           method: "GET",
           mode: "cors",
           cache: "no-cache"
         });
-
       } catch (err) {
-
-        throw new Error(
-          "Fetch/CORS gagal: " +
-          (err?.message || String(err))
-        );
-
+        throw new Error("Fetch/CORS gagal: " + (err?.message || String(err)));
       }
 
       if (!response.ok) {
-        throw new Error(
-          `HTTP ${response.status}: ${response.statusText}`
-        );
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
 
       const blob = await response.blob();
@@ -967,9 +922,7 @@ function toggleSlide() {
       }
 
       if (!blob.type.startsWith("image/")) {
-        throw new Error(
-          "URL bukan gambar. Content-Type: " + blob.type
-        );
+        throw new Error("URL bukan gambar. Content-Type: " + blob.type);
       }
 
       const bitmap = await createImageBitmap(blob);
@@ -981,15 +934,9 @@ function toggleSlide() {
         MAX_SIZE / Math.max(bitmap.width, bitmap.height)
       );
 
-      const width = Math.max(
-        1,
-        Math.round(bitmap.width * scale)
-      );
+      const width = Math.max(1, Math.round(bitmap.width * scale));
 
-      const height = Math.max(
-        1,
-        Math.round(bitmap.height * scale)
-      );
+      const height = Math.max(1, Math.round(bitmap.height * scale));
 
       const canvas = document.createElement("canvas");
 
@@ -1011,9 +958,8 @@ function toggleSlide() {
       bitmap.close();
 
       const jpegBlob = await new Promise((resolve, reject) => {
-
         canvas.toBlob(
-          result => {
+          (result) => {
             if (result) {
               resolve(result);
             } else {
@@ -1023,7 +969,6 @@ function toggleSlide() {
           "image/jpeg",
           0.85
         );
-
       });
 
       const buffer = await jpegBlob.arrayBuffer();
@@ -1041,14 +986,10 @@ function toggleSlide() {
     // ========================================================
 
     function ambilFotoDriver(namaDriver) {
-
       const dataDriver = cariDataDriver(namaDriver);
 
       if (!dataDriver) {
-        console.warn(
-          "Data driver tidak ditemukan:",
-          namaDriver
-        );
+        console.warn("Data driver tidak ditemukan:", namaDriver);
         return "";
       }
 
@@ -1063,10 +1004,7 @@ function toggleSlide() {
         "";
 
       if (!photoUrl) {
-        console.warn(
-          "Kolom photo_driver kosong:",
-          dataDriver.nama_driver
-        );
+        console.warn("Kolom photo_driver kosong:", dataDriver.nama_driver);
         return "";
       }
 
@@ -1082,9 +1020,10 @@ function toggleSlide() {
     wb.creator = "Fuel Efficiency Monitoring System";
     wb.created = new Date();
 
-    const safeSheetName = (nilaiLaporanAktif || "Dashboard")
-      .replace(/[\\\/\?\*\[\]:]/g, " ")
-      .slice(0, 31) || "Dashboard";
+    const safeSheetName =
+      (nilaiLaporanAktif || "Dashboard")
+        .replace(/[\\\/\?\*\[\]:]/g, " ")
+        .slice(0, 31) || "Dashboard";
 
     const ws = wb.addWorksheet(safeSheetName);
 
@@ -1133,8 +1072,7 @@ function toggleSlide() {
 
     const cellSub = ws.getCell("A2");
 
-    cellSub.value =
-      "PERTAMINA FIELD JAMBI & KRP ZONA 1 JAMBI";
+    cellSub.value = "PERTAMINA FIELD JAMBI & KRP ZONA 1 JAMBI";
 
     cellSub.font = {
       bold: true,
@@ -1195,7 +1133,6 @@ function toggleSlide() {
     headerRow.height = 26;
 
     headers.forEach((_, idx) => {
-
       const cell = headerRow.getCell(idx + 1);
 
       cell.font = {
@@ -1221,7 +1158,6 @@ function toggleSlide() {
         left: { style: "thin", color: { argb: "FF4DA0D8" } },
         right: { style: "thin", color: { argb: "FF4DA0D8" } }
       };
-
     });
 
     // ========================================================
@@ -1232,7 +1168,6 @@ function toggleSlide() {
     const imageTasks = [];
 
     records.forEach((row, i) => {
-
       const rowIdx = dataStartRow + i;
       const excelRow = ws.getRow(rowIdx);
 
@@ -1242,7 +1177,6 @@ function toggleSlide() {
       const tanggalCell = excelRow.getCell(1);
 
       if (isoDate) {
-
         const d = new Date(isoDate + "T00:00:00");
 
         if (!isNaN(d.getTime())) {
@@ -1251,7 +1185,6 @@ function toggleSlide() {
         } else {
           tanggalCell.value = isoDate;
         }
-
       } else {
         tanggalCell.value = "-";
       }
@@ -1288,7 +1221,6 @@ function toggleSlide() {
       const col4 = excelRow.getCell(4);
 
       if (laporanSPBI) {
-
         col4.value = lokasiTransaksi(row) || "-";
 
         col4.alignment = {
@@ -1297,9 +1229,7 @@ function toggleSlide() {
         };
 
         excelRow.height = 22;
-
       } else {
-
         col4.value = "";
 
         col4.alignment = {
@@ -1316,15 +1246,12 @@ function toggleSlide() {
         const photoUrl = ambilFotoDriver(namaDriver);
 
         if (photoUrl) {
-
           imageTasks.push({
             rowIdx,
             namaDriver,
             photoUrl
           });
-
         } else {
-
           col4.value = "Foto tidak tersedia";
 
           col4.font = {
@@ -1332,9 +1259,7 @@ function toggleSlide() {
             size: 9,
             color: { argb: "FF888888" }
           };
-
         }
-
       }
 
       // KOLOM E — TOTAL PENGISIAN
@@ -1352,16 +1277,13 @@ function toggleSlide() {
       // BORDER
 
       for (let c = 1; c <= 5; c++) {
-
         excelRow.getCell(c).border = {
           top: { style: "thin", color: { argb: "FFD0DCE5" } },
           bottom: { style: "thin", color: { argb: "FFD0DCE5" } },
           left: { style: "thin", color: { argb: "FFD0DCE5" } },
           right: { style: "thin", color: { argb: "FFD0DCE5" } }
         };
-
       }
-
     });
 
     // ========================================================
@@ -1401,7 +1323,6 @@ function toggleSlide() {
     };
 
     for (let c = 1; c <= 5; c++) {
-
       const cell = totalRow.getCell(c);
 
       cell.fill = {
@@ -1416,7 +1337,6 @@ function toggleSlide() {
         left: { style: "thin", color: { argb: "FF4DA0D8" } },
         right: { style: "thin", color: { argb: "FF4DA0D8" } }
       };
-
     }
 
     // ========================================================
@@ -1425,28 +1345,19 @@ function toggleSlide() {
     // ========================================================
 
     if (!laporanSPBI && imageTasks.length > 0) {
-
       const imageCache = new Map();
 
       let fotoBerhasil = 0;
       let fotoGagal = 0;
 
       for (const { rowIdx, namaDriver, photoUrl } of imageTasks) {
-
         try {
-
           let imgId = imageCache.get(photoUrl);
 
           if (imgId === undefined) {
+            console.log("Mengambil foto driver:", namaDriver, photoUrl);
 
-            console.log(
-              "Mengambil foto driver:",
-              namaDriver,
-              photoUrl
-            );
-
-            const imageBuffer =
-              await convertFotoKeJpeg(photoUrl);
+            const imageBuffer = await convertFotoKeJpeg(photoUrl);
 
             imgId = wb.addImage({
               buffer: imageBuffer,
@@ -1454,15 +1365,13 @@ function toggleSlide() {
             });
 
             imageCache.set(photoUrl, imgId);
-
           }
 
           // SISIPKAN FOTO KE KOLOM D
 
           ws.addImage(imgId, {
-
             tl: {
-              col: 3.10,
+              col: 3.1,
               row: rowIdx - 1 + 0.08
             },
 
@@ -1472,17 +1381,13 @@ function toggleSlide() {
             },
 
             editAs: "oneCell"
-
           });
 
           fotoBerhasil++;
-
         } catch (err) {
-
           fotoGagal++;
 
-          const pesanError =
-            err?.message || String(err);
+          const pesanError = err?.message || String(err);
 
           console.error(
             "FOTO GAGAL BARIS:",
@@ -1510,9 +1415,7 @@ function toggleSlide() {
             horizontal: "center",
             vertical: "middle"
           };
-
         }
-
       }
 
       console.log("==================================");
@@ -1521,7 +1424,6 @@ function toggleSlide() {
       console.log("Foto berhasil:", fotoBerhasil);
       console.log("Foto gagal:", fotoGagal);
       console.log("==================================");
-
     }
 
     // ========================================================
@@ -1540,17 +1442,16 @@ function toggleSlide() {
     // SIMPAN DAN DOWNLOAD FILE EXCEL
     // ========================================================
 
-    const safeFile = (nilaiLaporanAktif || "Dashboard")
-      .replace(/[\\\/\?\*\[\]:]/g, "_");
+    const safeFile = (nilaiLaporanAktif || "Dashboard").replace(
+      /[\\\/\?\*\[\]:]/g,
+      "_"
+    );
 
     const buffer = await wb.xlsx.writeBuffer();
 
-    const blob = new Blob(
-      [buffer],
-      {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-      }
-    );
+    const blob = new Blob([buffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    });
 
     const url = URL.createObjectURL(blob);
 
@@ -1569,7 +1470,6 @@ function toggleSlide() {
     setTimeout(() => {
       URL.revokeObjectURL(url);
     }, 1000);
-
   }
 
   // ==========================================================
@@ -1627,7 +1527,7 @@ function toggleSlide() {
       console.log("Jumlah data driver:", dataDriver.length);
 
       // Diagnostik khusus SCM-POOL
-      const scmRows = transaksiBBM.filter(row =>
+      const scmRows = transaksiBBM.filter((row) =>
         cocokDepartemen(row, "SCM-POOL")
       );
 
@@ -1636,16 +1536,21 @@ function toggleSlide() {
       if (scmRows.length === 0) {
         console.warn(
           "SCM-POOL belum ditemukan. Periksa nilai departement " +
-          "di tabel driver dan kecocokan nama driver."
+            "di tabel driver dan kecocokan nama driver."
         );
 
         console.table(
-          dataDriver.map(row => ({
+          dataDriver.map((row) => ({
             nama_driver: ambilField(row, [
-              "nama_driver", "namaDriver", "driver", "nama"
+              "nama_driver",
+              "namaDriver",
+              "driver",
+              "nama"
             ]),
             departement: ambilField(row, [
-              "departement", "department", "departemen"
+              "departement",
+              "department",
+              "departemen"
             ])
           }))
         );
@@ -1657,7 +1562,6 @@ function toggleSlide() {
       if (jenisLaporanAktif) {
         renderTabelDetail();
       }
-
     } catch (error) {
       console.error("Gagal memuat dashboard:", error);
 
@@ -1674,7 +1578,6 @@ function toggleSlide() {
           </div>
         `;
       }
-
     } finally {
       sedangMemuat = false;
     }
@@ -1688,10 +1591,683 @@ function toggleSlide() {
 
   window.loadDashboardData = () => muatDashboard(true);
 
+  // ==========================================================
+  // 22. DOWNLOAD EXCEL — CHART MONITORING KONSUMSI BBM KRP
+  //     LAYOUT PERSIS SCREENSHOT + LEBAR AUTO-MATCH
+  // ==========================================================
+
+  async function downloadChartExcel() {
+    if (typeof ExcelJS === "undefined") {
+      alert("Library Excel belum dimuat. Refresh halaman.");
+      return;
+    }
+
+    const btn = document.getElementById("chartDownloadBtn");
+    const originalHTML = btn ? btn.innerHTML : "";
+
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML =
+        '<span class="dl-icon">⏳</span><span>MENYIAPKAN...</span>';
+    }
+
+    try {
+      // ======================================================
+      // 1. AMBIL FILTER
+      // ======================================================
+      const bulanFilter =
+        document.getElementById("slideFilterMonth")?.value || "";
+      const deptFilter =
+        document.getElementById("filterDepartment")?.value || "";
+      const locFilter = document.getElementById("filterLocation")?.value || "";
+
+      // ======================================================
+      // 2. FILTER TRANSAKSI
+      // ======================================================
+      let records = transaksiBBM.slice();
+
+      if (bulanFilter)
+        records = records.filter((r) => bulanTransaksi(r) === bulanFilter);
+      if (deptFilter)
+        records = records.filter((r) => cocokDepartemen(r, deptFilter));
+      if (locFilter)
+        records = records.filter(
+          (r) => kunci(lokasiTransaksi(r)) === kunci(locFilter)
+        );
+
+      // ======================================================
+      // 3. AGREGASI PER TANGGAL
+      // ======================================================
+      const perTanggal = new Map();
+
+      records.forEach((r) => {
+        const d = tanggalISO(r);
+        if (!d) return;
+        if (!perTanggal.has(d)) perTanggal.set(d, { total: 0, trx: 0 });
+        const cur = perTanggal.get(d);
+        cur.total += qtyTransaksi(r);
+        cur.trx += 1;
+      });
+
+      const rowsAsc = [...perTanggal.entries()]
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([date, v], idx) => ({
+          date,
+          total: v.total,
+          trx: v.trx,
+          seq: idx + 1,
+          delta: 0
+        }));
+
+      rowsAsc.forEach((r, i) => {
+        r.delta = i === 0 ? 0 : r.total - rowsAsc[i - 1].total;
+      });
+
+      if (!rowsAsc.length) {
+        alert("Tidak ada data untuk di-download.");
+        return;
+      }
+
+      // Tampilan tabel: URUT TURUN (terbaru di atas)
+      const rowsDisplay = rowsAsc.slice().reverse();
+
+      // ======================================================
+      // 4. KPI
+      // ======================================================
+      const totalLiter = rowsAsc.reduce((s, r) => s + r.total, 0);
+      const totalTrx = rowsAsc.reduce((s, r) => s + r.trx, 0);
+      const totalTransaksi = records.length;
+
+      function formatBulanLabel(ym) {
+        if (!ym) return "SEMUA BULAN";
+        const [y, m] = ym.split("-");
+        const bulanNames = [
+          "January",
+          "February",
+          "March",
+          "April",
+          "May",
+          "June",
+          "July",
+          "August",
+          "September",
+          "October",
+          "November",
+          "December"
+        ];
+        const idx = parseInt(m, 10) - 1;
+        return idx >= 0 && idx < 12 ? `${bulanNames[idx]} ${y}` : ym;
+      }
+
+      const periodeText = formatBulanLabel(bulanFilter);
+      const deptText = deptFilter || "SEMUA DEPARTEMEN";
+      const locText = locFilter || "SEMUA TEMPAT PENGISIAN";
+
+      // ======================================================
+      // 5. WARNA TEMA
+      // ======================================================
+      const C = {
+        bgDeep: "FF081A2E",
+        bgPanel: "FF0E2640",
+        bgCard: "FF102E50",
+        bgHeader: "FF0F2D4A",
+        bgRowAlt: "FF0B2038",
+        border: "FF2E6B99",
+        borderCy: "FF4DA0D8",
+        cyan: "FF5BC8FF",
+        textMain: "FFEAF6FF",
+        textLabel: "FF9FC4E0",
+        textMuted: "FF6B91B3",
+        red: "FFFF5C5C",
+        green: "FF34D399",
+        white: "FFFFFFFF"
+      };
+
+      // ======================================================
+      // 6. WORKBOOK — KOLOM LEBIH LEBAR
+      //    👇 Tweak di sini kalau masih kurang / kelebihan lebar
+      // ======================================================
+      const wb = new ExcelJS.Workbook();
+      wb.creator = "Fuel Efficiency Monitoring System";
+      wb.created = new Date();
+
+      const ws = wb.addWorksheet("Chart Monitoring BBM");
+
+      // Lebar kolom (satuan karakter Excel)
+      // Total px otomatis dihitung di bawah → dipakai untuk lebar grafik
+      ws.columns = [
+        { width: 10 }, // A: #
+        { width: 26 }, // B: TANGGAL
+        { width: 32 }, // C: TOTAL (L)
+        { width: 16 }, // D: TRX
+        { width: 34 }, // E: DELTA (kiri merge)
+        { width: 35 } // F: DELTA (kanan merge)
+      ];
+
+      // Konversi lebar karakter → pixel (standar Excel, zoom 100%)
+      const colToPx = (w) => Math.round(w * 7) + 5;
+      const TABLE_WIDTH_PX = ws.columns.reduce(
+        (s, c) => s + colToPx(c.width),
+        0
+      );
+
+      // ======================================================
+      // Helper styleBox
+      // ======================================================
+      function styleBox(rangeStr, opts = {}) {
+        const {
+          fill,
+          fontColor,
+          bold,
+          size,
+          italic,
+          hAlign = "left",
+          vAlign = "middle",
+          borderColor = C.border,
+          borderStyle = "thin",
+          wrapText = false,
+          numFmt
+        } = opts;
+
+        const [start, end] = rangeStr.split(":");
+        const s = ws.getCell(start);
+        const e = ws.getCell(end || start);
+        const r1 = s.row,
+          c1 = s.col;
+        const r2 = e.row,
+          c2 = e.col;
+
+        for (let r = r1; r <= r2; r++) {
+          for (let c = c1; c <= c2; c++) {
+            const cell = ws.getCell(r, c);
+            if (fill) {
+              cell.fill = {
+                type: "pattern",
+                pattern: "solid",
+                fgColor: { argb: fill }
+              };
+            }
+            if (borderColor) {
+              cell.border = {
+                top: { style: borderStyle, color: { argb: borderColor } },
+                bottom: { style: borderStyle, color: { argb: borderColor } },
+                left: { style: borderStyle, color: { argb: borderColor } },
+                right: { style: borderStyle, color: { argb: borderColor } }
+              };
+            }
+            if (fontColor || bold !== undefined || size || italic) {
+              cell.font = {
+                name: "Inter",
+                color: fontColor ? { argb: fontColor } : undefined,
+                bold: !!bold,
+                italic: !!italic,
+                size: size || 11
+              };
+            }
+            cell.alignment = { horizontal: hAlign, vertical: vAlign, wrapText };
+            if (numFmt) cell.numFmt = numFmt;
+          }
+        }
+      }
+
+      // ======================================================
+      // 7. BANNER HEADER (ROW 1–2)
+      // ======================================================
+      ws.mergeCells("A1:F2");
+      ws.getCell("A1").value =
+        "CHART MONITORING KONSUMSI BBM KRP\nFUEL EFFICIENCY MONITORING SYSTEM";
+      styleBox("A1:F2", {
+        fill: C.bgHeader,
+        fontColor: C.textMain,
+        bold: true,
+        size: 14,
+        hAlign: "left",
+        borderColor: C.borderCy,
+        wrapText: true
+      });
+      ws.getRow(1).height = 24;
+      ws.getRow(2).height = 22;
+      ws.getRow(3).height = 6;
+
+      // ======================================================
+      // 8. FILTER 3 KOTAK (ROW 4–5)
+      // ======================================================
+      ws.mergeCells("A4:B4");
+      ws.mergeCells("C4:D4");
+      ws.mergeCells("E4:F4");
+
+      ws.getCell("A4").value = "PILIH BULAN";
+      ws.getCell("C4").value = "PILIH DEPARTEMEN";
+      ws.getCell("E4").value = "TEMPAT PENGISIAN";
+
+      styleBox("A4:B4", {
+        fill: C.bgDeep,
+        fontColor: C.textLabel,
+        bold: true,
+        size: 9,
+        borderColor: null
+      });
+      styleBox("C4:D4", {
+        fill: C.bgDeep,
+        fontColor: C.textLabel,
+        bold: true,
+        size: 9,
+        borderColor: null
+      });
+      styleBox("E4:F4", {
+        fill: C.bgDeep,
+        fontColor: C.textLabel,
+        bold: true,
+        size: 9,
+        borderColor: null
+      });
+
+      ws.mergeCells("A5:B5");
+      ws.mergeCells("C5:D5");
+      ws.mergeCells("E5:F5");
+
+      ws.getCell("A5").value = periodeText;
+      ws.getCell("C5").value = deptText;
+      ws.getCell("E5").value = locText;
+
+      styleBox("A5:B5", {
+        fill: C.bgPanel,
+        fontColor: C.textMain,
+        bold: true,
+        size: 11,
+        borderColor: C.borderCy
+      });
+      styleBox("C5:D5", {
+        fill: C.bgPanel,
+        fontColor: C.textMain,
+        bold: true,
+        size: 11,
+        borderColor: C.borderCy
+      });
+      styleBox("E5:F5", {
+        fill: C.bgPanel,
+        fontColor: C.textMain,
+        bold: true,
+        size: 11,
+        borderColor: C.borderCy
+      });
+
+      ws.getRow(4).height = 16;
+      ws.getRow(5).height = 28;
+      ws.getRow(6).height = 8;
+
+      // ======================================================
+      // 9. KPI 2 KOTAK (ROW 7–8)
+      // ======================================================
+      ws.mergeCells("A7:C7");
+      ws.mergeCells("D7:F7");
+      ws.mergeCells("A8:C8");
+      ws.mergeCells("D8:F8");
+
+      ws.getCell("A7").value = "TOTAL TRANSAKSI";
+      ws.getCell("D7").value = "TOTAL KONSUMSI BBM";
+
+      styleBox("A7:C7", {
+        fill: C.bgCard,
+        fontColor: C.textLabel,
+        bold: true,
+        size: 9,
+        borderColor: C.borderCy
+      });
+      styleBox("D7:F7", {
+        fill: C.bgCard,
+        fontColor: C.textLabel,
+        bold: true,
+        size: 9,
+        borderColor: C.borderCy
+      });
+
+      ws.getCell("A8").value = totalTransaksi;
+      ws.getCell("A8").numFmt = "#,##0";
+      styleBox("A8:C8", {
+        fill: C.bgCard,
+        fontColor: C.cyan,
+        bold: true,
+        size: 16,
+        borderColor: C.borderCy
+      });
+
+      ws.getCell("D8").value = `${formatAngka(totalLiter)} L`;
+      styleBox("D8:F8", {
+        fill: C.bgCard,
+        fontColor: C.cyan,
+        bold: true,
+        size: 16,
+        borderColor: C.borderCy
+      });
+
+      ws.getRow(7).height = 18;
+      ws.getRow(8).height = 30;
+      ws.getRow(9).height = 8;
+
+      // ======================================================
+      // 10. GRAFIK — LEBAR AUTO-MATCH TABEL, ASPEK AUTO
+      // ======================================================
+      const chartImageRowIdx = 10; // 1-indexed
+      const ROW_H = 22;
+
+      let chartEmbedded = false;
+      let imgW = TABLE_WIDTH_PX;
+      let imgH = Math.round(imgW * 0.45); // fallback rasio ~2.22:1
+      let chartReserveRows = Math.ceil(imgH / ROW_H);
+
+      // Paksa resize chart supaya canvas punya ukuran valid
+      try {
+        if (typeof chartInstance !== "undefined" && chartInstance?.resize) {
+          chartInstance.resize();
+        }
+      } catch (e) {
+        console.warn("[downloadChartExcel] resize chart gagal:", e);
+      }
+
+      // Kalau canvas tersedia, ambil aspect ratio ASLI dari chart
+      if (
+        typeof chartInstance !== "undefined" &&
+        chartInstance?.canvas &&
+        chartInstance.canvas.width > 0 &&
+        chartInstance.canvas.height > 0
+      ) {
+        const ratio = chartInstance.canvas.height / chartInstance.canvas.width;
+        imgH = Math.round(imgW * ratio);
+        chartReserveRows = Math.ceil(imgH / ROW_H);
+      }
+
+      // Reservasi tinggi + background gelap
+      for (let i = 0; i < chartReserveRows; i++) {
+        ws.getRow(chartImageRowIdx + i).height = ROW_H;
+        for (let c = 1; c <= 6; c++) {
+          ws.getCell(chartImageRowIdx + i, c).fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: C.bgDeep }
+          };
+        }
+      }
+
+      // Embed canvas
+      if (
+        typeof chartInstance !== "undefined" &&
+        chartInstance?.canvas &&
+        chartInstance.canvas.width > 0
+      ) {
+        try {
+          const srcCanvas = chartInstance.canvas;
+
+          const tempCanvas = document.createElement("canvas");
+          tempCanvas.width = srcCanvas.width;
+          tempCanvas.height = srcCanvas.height;
+
+          const ctx = tempCanvas.getContext("2d");
+          ctx.fillStyle = "#081a2e";
+          ctx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+          ctx.drawImage(srcCanvas, 0, 0);
+
+          const base64 = tempCanvas.toDataURL("image/png");
+          const imgId = wb.addImage({ base64, extension: "png" });
+
+          // 🔑 KUNCI: width = TABLE_WIDTH_PX → persis sama dengan tabel
+          ws.addImage(imgId, {
+            tl: { col: 0, row: chartImageRowIdx - 1 },
+            ext: { width: imgW, height: imgH },
+            editAs: "oneCell"
+          });
+
+          chartEmbedded = true;
+        } catch (err) {
+          console.warn("[downloadChartExcel] Gagal embed chart:", err);
+        }
+      }
+
+      // Fallback text (kalau chart belum ter-render)
+      if (!chartEmbedded) {
+        const fbStart = chartImageRowIdx;
+        const fbEnd = chartImageRowIdx + chartReserveRows - 1;
+        ws.mergeCells(`A${fbStart}:F${fbEnd}`);
+        const fallback = ws.getCell(`A${fbStart}`);
+        fallback.value =
+          "Grafik belum dirender. Buka panel chart terlebih dahulu.";
+        fallback.font = { italic: true, size: 10, color: { argb: C.red } };
+        fallback.alignment = { horizontal: "center", vertical: "middle" };
+      }
+
+      // ======================================================
+      // 11. SECTION TABEL "● DATA PER TANGGAL"
+      // ======================================================
+      const tableTitleRowIdx = chartImageRowIdx + chartReserveRows;
+      const headerRowIdx = tableTitleRowIdx + 1;
+      const dataStart = headerRowIdx + 1;
+
+      ws.mergeCells(`A${tableTitleRowIdx}:F${tableTitleRowIdx}`);
+      ws.getCell(`A${tableTitleRowIdx}`).value = "● DATA PER TANGGAL";
+      styleBox(`A${tableTitleRowIdx}:F${tableTitleRowIdx}`, {
+        fill: C.bgCard,
+        fontColor: C.cyan,
+        bold: true,
+        size: 10,
+        hAlign: "left",
+        borderColor: C.borderCy
+      });
+      ws.getRow(tableTitleRowIdx).height = 22;
+
+      // Header kolom
+      ws.mergeCells(`E${headerRowIdx}:F${headerRowIdx}`);
+
+      ws.getCell(`A${headerRowIdx}`).value = "#";
+      ws.getCell(`B${headerRowIdx}`).value = "TANGGAL";
+      ws.getCell(`C${headerRowIdx}`).value = "TOTAL (L)";
+      ws.getCell(`D${headerRowIdx}`).value = "TRX";
+      ws.getCell(`E${headerRowIdx}`).value = "DELTA";
+
+      ["A", "B", "C", "D"].forEach((col) => {
+        styleBox(`${col}${headerRowIdx}:${col}${headerRowIdx}`, {
+          fill: C.bgPanel,
+          fontColor: C.textLabel,
+          bold: true,
+          size: 9,
+          hAlign: col === "C" ? "right" : col === "D" ? "center" : "left",
+          borderColor: C.border
+        });
+      });
+      styleBox(`E${headerRowIdx}:F${headerRowIdx}`, {
+        fill: C.bgPanel,
+        fontColor: C.textLabel,
+        bold: true,
+        size: 9,
+        hAlign: "right",
+        borderColor: C.border
+      });
+      ws.getRow(headerRowIdx).height = 22;
+
+      // ======================================================
+      // 12. DATA ROWS (URUT TURUN)
+      // ======================================================
+      rowsDisplay.forEach((r, i) => {
+        const rowIdx = dataStart + i;
+        const excelRow = ws.getRow(rowIdx);
+        const rowFill = i % 2 === 0 ? C.bgDeep : C.bgRowAlt;
+
+        excelRow.getCell(1).value = r.seq;
+
+        const isoDate = r.date;
+        const d = new Date(isoDate + "T00:00:00");
+        if (!isNaN(d.getTime())) {
+          excelRow.getCell(2).value = d;
+          excelRow.getCell(2).numFmt = "DD/MM/YYYY";
+        } else {
+          excelRow.getCell(2).value = isoDate;
+        }
+
+        excelRow.getCell(3).value = r.total;
+        excelRow.getCell(3).numFmt = "#,##0.00";
+
+        excelRow.getCell(4).value = r.trx;
+        excelRow.getCell(4).numFmt = "#,##0";
+
+        ws.mergeCells(`E${rowIdx}:F${rowIdx}`);
+
+        let deltaStr = "-";
+        let deltaColor = C.textMuted;
+
+        if (i === rowsDisplay.length - 1 && r.delta === 0) {
+          deltaStr = "-";
+        } else if (r.delta > 0) {
+          deltaStr = `▲ ${formatAngka(Math.abs(r.delta))}`;
+          deltaColor = C.red;
+        } else if (r.delta < 0) {
+          deltaStr = `▼ ${formatAngka(Math.abs(r.delta))}`;
+          deltaColor = C.green;
+        }
+
+        ws.getCell(`E${rowIdx}`).value = deltaStr;
+
+        styleBox(`A${rowIdx}:A${rowIdx}`, {
+          fill: rowFill,
+          fontColor: C.textMuted,
+          size: 9,
+          hAlign: "center",
+          borderColor: C.border
+        });
+        styleBox(`B${rowIdx}:B${rowIdx}`, {
+          fill: rowFill,
+          fontColor: C.textMain,
+          bold: true,
+          size: 9,
+          hAlign: "left",
+          borderColor: C.border
+        });
+        styleBox(`C${rowIdx}:C${rowIdx}`, {
+          fill: rowFill,
+          fontColor: C.cyan,
+          bold: true,
+          size: 10,
+          hAlign: "right",
+          borderColor: C.border
+        });
+        styleBox(`D${rowIdx}:D${rowIdx}`, {
+          fill: rowFill,
+          fontColor: C.textLabel,
+          size: 9,
+          hAlign: "center",
+          borderColor: C.border
+        });
+        styleBox(`E${rowIdx}:F${rowIdx}`, {
+          fill: rowFill,
+          fontColor: deltaColor,
+          bold: true,
+          size: 9,
+          hAlign: "right",
+          borderColor: C.border
+        });
+
+        excelRow.height = 20;
+      });
+
+      // ======================================================
+      // 13. TOTAL ROW
+      // ======================================================
+      const totalRowIdx = dataStart + rowsDisplay.length;
+      const totalRow = ws.getRow(totalRowIdx);
+
+      ws.mergeCells(`A${totalRowIdx}:B${totalRowIdx}`);
+      ws.getCell(`A${totalRowIdx}`).value = "TOTAL";
+      ws.getCell(`C${totalRowIdx}`).value = totalLiter;
+      ws.getCell(`C${totalRowIdx}`).numFmt = "#,##0.00";
+      ws.getCell(`D${totalRowIdx}`).value = totalTrx;
+      ws.getCell(`D${totalRowIdx}`).numFmt = "#,##0";
+
+      ws.mergeCells(`E${totalRowIdx}:F${totalRowIdx}`);
+      ws.getCell(`E${totalRowIdx}`).value = "";
+
+      styleBox(`A${totalRowIdx}:B${totalRowIdx}`, {
+        fill: C.bgCard,
+        fontColor: C.white,
+        bold: true,
+        size: 10,
+        hAlign: "center",
+        borderColor: C.borderCy
+      });
+      styleBox(`C${totalRowIdx}:C${totalRowIdx}`, {
+        fill: C.bgCard,
+        fontColor: C.cyan,
+        bold: true,
+        size: 11,
+        hAlign: "right",
+        borderColor: C.borderCy
+      });
+      styleBox(`D${totalRowIdx}:D${totalRowIdx}`, {
+        fill: C.bgCard,
+        fontColor: C.white,
+        bold: true,
+        size: 10,
+        hAlign: "center",
+        borderColor: C.borderCy
+      });
+      styleBox(`E${totalRowIdx}:F${totalRowIdx}`, {
+        fill: C.bgCard,
+        fontColor: C.white,
+        bold: true,
+        size: 10,
+        hAlign: "right",
+        borderColor: C.borderCy
+      });
+
+      totalRow.height = 24;
+
+      // ======================================================
+      // 14. VIEW: HIDE GRIDLINES + FREEZE
+      // ======================================================
+      ws.views = [
+        {
+          showGridLines: false,
+          state: "frozen",
+          xSplit: 0,
+          ySplit: 5
+        }
+      ];
+
+      // ======================================================
+      // 15. SIMPAN FILE
+      // ======================================================
+      const safeFile = (periodeText || "Chart").replace(
+        /[\\\/\?\*\[\]:\s]+/g,
+        "_"
+      );
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Chart_Monitoring_BBM_${safeFile}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      console.error("Download chart Excel gagal:", err);
+      alert("Gagal download Excel: " + (err?.message || String(err)));
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+      }
+    }
+  }
+
+  window.downloadChartExcel = downloadChartExcel;
   // Slide panel hanya untuk fungsi buka/tutup.
   // Tidak ada tabel laporan yang dimasukkan ke filterPanelContent.
 
-      // ==========================================================
+  // ==========================================================
   // 21. CHART MONITORING (SLIDE PANEL) — CANDLESTICK + NEON LINE
   //     • Red candle = naik (current >= prev)
   //     • Green candle = turun (current < prev)
@@ -1706,7 +2282,7 @@ function toggleSlide() {
   //    Neon Blue   : #00f0ff  → RGB 0, 240, 255
   //    Neon Sky    : #38bdf8  → RGB 56, 189, 248
   const NEON_LINE_COLOR = "#c084fc";
-  const NEON_LINE_RGB   = "192, 132, 252";
+  const NEON_LINE_RGB = "192, 132, 252";
 
   // Hitung SMA untuk trendline
   function hitungSMA(values, period) {
@@ -1762,7 +2338,7 @@ function toggleSlide() {
         const c = chart.ctx;
         c.save();
         c.shadowColor = NEON_LINE_COLOR;
-        c.shadowBlur = 14;       // ← intensitas glow neon (0 = tanpa glow)
+        c.shadowBlur = 14; // ← intensitas glow neon (0 = tanpa glow)
         c.shadowOffsetX = 0;
         c.shadowOffsetY = 0;
       }
@@ -1803,9 +2379,8 @@ function toggleSlide() {
       const { ctx, chartArea } = chart;
 
       // Hitung lebar candle adaptif berdasarkan jarak antar titik
-      const spacing = meta.data.length > 1
-        ? Math.abs(meta.data[1].x - meta.data[0].x)
-        : 30;
+      const spacing =
+        meta.data.length > 1 ? Math.abs(meta.data[1].x - meta.data[0].x) : 30;
       const candleWidth = Math.max(6, Math.min(16, spacing * 0.45));
       const wickWidth = Math.max(1.5, candleWidth * 0.18);
       const wickExtra = Math.max(8, candleWidth * 1.2);
@@ -1814,7 +2389,12 @@ function toggleSlide() {
       // Clip supaya candle tidak keluar chart area
       ctx.save();
       ctx.beginPath();
-      ctx.rect(chartArea.left, chartArea.top, chartArea.width, chartArea.height);
+      ctx.rect(
+        chartArea.left,
+        chartArea.top,
+        chartArea.width,
+        chartArea.height
+      );
       ctx.clip();
 
       meta.data.forEach((point, i) => {
@@ -1913,24 +2493,24 @@ function toggleSlide() {
       "";
 
     const dept = document.getElementById("filterDepartment")?.value || "";
-    const loc  = document.getElementById("filterLocation")?.value || "";
+    const loc = document.getElementById("filterLocation")?.value || "";
 
     let records = transaksiBBM;
 
     if (bulan) {
-      records = records.filter(row => bulanTransaksi(row) === bulan);
+      records = records.filter((row) => bulanTransaksi(row) === bulan);
     }
 
     if (dept) {
-      records = records.filter(row => cocokDepartemen(row, dept));
+      records = records.filter((row) => cocokDepartemen(row, dept));
     } else if (loc) {
-      records = records.filter(row =>
-        kunci(lokasiTransaksi(row)) === kunci(loc)
+      records = records.filter(
+        (row) => kunci(lokasiTransaksi(row)) === kunci(loc)
       );
     }
 
     const map = new Map();
-    records.forEach(row => {
+    records.forEach((row) => {
       const tgl = tanggalISO(row);
       if (!tgl) return;
       const qty = qtyTransaksi(row);
@@ -1941,24 +2521,30 @@ function toggleSlide() {
     const dates = [...map.keys()].sort();
 
     return {
-      labels: dates.map(d => formatTanggal(d)),
+      labels: dates.map((d) => formatTanggal(d)),
       dates,
-      values: dates.map(d => map.get(d).qty),
-      counts: dates.map(d => map.get(d).count),
+      values: dates.map((d) => map.get(d).qty),
+      counts: dates.map((d) => map.get(d).count),
       total: dates.reduce((s, d) => s + map.get(d).qty, 0),
       count: records.length,
-      bulan, dept, loc
+      bulan,
+      dept,
+      loc
     };
   }
 
   function buildChartTitle(data) {
     if (data.dept) {
-      return `Grafik Konsumsi BBM — Departemen ${data.dept}` +
-             (data.bulan ? `  |  Bulan: ${data.bulan}` : "");
+      return (
+        `Grafik Konsumsi BBM — Departemen ${data.dept}` +
+        (data.bulan ? `  |  Bulan: ${data.bulan}` : "")
+      );
     }
     if (data.loc) {
-      return `Grafik Konsumsi BBM — ${data.loc}` +
-             (data.bulan ? `  |  Bulan: ${data.bulan}` : "");
+      return (
+        `Grafik Konsumsi BBM — ${data.loc}` +
+        (data.bulan ? `  |  Bulan: ${data.bulan}` : "")
+      );
     }
     if (data.bulan) {
       return `Grafik Konsumsi BBM — Bulan ${data.bulan}`;
@@ -2039,29 +2625,36 @@ function toggleSlide() {
           </tr>
         `;
       } else {
-        const rows = data.dates.map((d, i) => ({
-          date: d,
-          label: data.labels[i],
-          value: data.values[i],
-          count: data.counts[i],
-          delta: i > 0 ? data.values[i] - data.values[i - 1] : null
-        })).reverse();
+        const rows = data.dates
+          .map((d, i) => ({
+            date: d,
+            label: data.labels[i],
+            value: data.values[i],
+            count: data.counts[i],
+            delta: i > 0 ? data.values[i] - data.values[i - 1] : null
+          }))
+          .reverse();
 
-        tbody.innerHTML = rows.map((row, idx) => {
-          let deltaHtml;
-          if (row.delta === null) {
-            deltaHtml = `<span style="color:#6b91b3;">—</span>`;
-          } else if (row.delta > 0) {
-            // Naik → merah (konsisten dengan candle)
-            deltaHtml = `<span style="color:#ef4444;">▲ ${formatAngka(row.delta)}</span>`;
-          } else if (row.delta < 0) {
-            // Turun → hijau (konsisten dengan candle)
-            deltaHtml = `<span style="color:#22c55e;">▼ ${formatAngka(Math.abs(row.delta))}</span>`;
-          } else {
-            deltaHtml = `<span style="color:#9fc4e0;">▬ 0</span>`;
-          }
+        tbody.innerHTML = rows
+          .map((row, idx) => {
+            let deltaHtml;
+            if (row.delta === null) {
+              deltaHtml = `<span style="color:#6b91b3;">—</span>`;
+            } else if (row.delta > 0) {
+              // Naik → merah (konsisten dengan candle)
+              deltaHtml = `<span style="color:#ef4444;">▲ ${formatAngka(
+                row.delta
+              )}</span>`;
+            } else if (row.delta < 0) {
+              // Turun → hijau (konsisten dengan candle)
+              deltaHtml = `<span style="color:#22c55e;">▼ ${formatAngka(
+                Math.abs(row.delta)
+              )}</span>`;
+            } else {
+              deltaHtml = `<span style="color:#9fc4e0;">▬ 0</span>`;
+            }
 
-          return `
+            return `
             <tr>
               <td class="col-idx">${data.dates.length - idx}</td>
               <td class="col-date">${row.label}</td>
@@ -2070,7 +2663,8 @@ function toggleSlide() {
               <td class="col-delta">${deltaHtml}</td>
             </tr>
           `;
-        }).join("");
+          })
+          .join("");
       }
     }
 
@@ -2101,10 +2695,12 @@ function toggleSlide() {
     const ctx = canvas.getContext("2d");
 
     // === SMA TRENDLINE ===
-    const smaPeriod = Math.min(3, Math.max(2, Math.floor(data.values.length / 3)));
-    const trendValues = data.values.length >= 3
-      ? hitungSMA(data.values, smaPeriod)
-      : null;
+    const smaPeriod = Math.min(
+      3,
+      Math.max(2, Math.floor(data.values.length / 3))
+    );
+    const trendValues =
+      data.values.length >= 3 ? hitungSMA(data.values, smaPeriod) : null;
 
     // ⚡ GRADIENT FILL AREA DI BAWAH GARIS NEON
     const fillGradient = ctx.createLinearGradient(0, 0, 0, 320);
@@ -2112,21 +2708,23 @@ function toggleSlide() {
     fillGradient.addColorStop(1, `rgba(${NEON_LINE_RGB}, 0.01)`);
 
     // ⚡ MAIN DATASET: GARIS LINE NEON TIPIS
-    const datasets = [{
-      label: "Total Konsumsi BBM (L)",
-      data: data.values,
-      borderColor: NEON_LINE_COLOR,
-      backgroundColor: fillGradient,
-      borderWidth: 1.4,               // ← tipis (sebelumnya 2.5)
-      borderCapStyle: "round",
-      borderJoinStyle: "round",
-      fill: true,
-      tension: 0.25,
-      pointRadius: 0,
-      pointHoverRadius: 0,
-      hitRadius: 20,
-      order: 2
-    }];
+    const datasets = [
+      {
+        label: "Total Konsumsi BBM (L)",
+        data: data.values,
+        borderColor: NEON_LINE_COLOR,
+        backgroundColor: fillGradient,
+        borderWidth: 1.4, // ← tipis (sebelumnya 2.5)
+        borderCapStyle: "round",
+        borderJoinStyle: "round",
+        fill: true,
+        tension: 0.25,
+        pointRadius: 0,
+        pointHoverRadius: 0,
+        hitRadius: 20,
+        order: 2
+      }
+    ];
 
     if (trendValues) {
       datasets.push({
@@ -2172,7 +2770,7 @@ function toggleSlide() {
               pointStyle: "circle",
               padding: 14,
               // Sembunyikan legend untuk main dataset (candle-nya sendiri)
-              filter: item => item.text !== "Total Konsumsi BBM (L)"
+              filter: (item) => item.text !== "Total Konsumsi BBM (L)"
             }
           },
           title: {
@@ -2193,7 +2791,7 @@ function toggleSlide() {
             titleFont: { size: 12, weight: "bold" },
             bodyFont: { size: 12 },
             callbacks: {
-              label: ctx => {
+              label: (ctx) => {
                 const v = ctx.parsed.y;
                 if (v === null || v === undefined) return null;
                 const prefix = ctx.dataset.label.includes("Trend")
@@ -2201,16 +2799,18 @@ function toggleSlide() {
                   : "Total: ";
                 return `${prefix}${formatAngka(v)} L`;
               },
-              afterBody: items => {
+              afterBody: (items) => {
                 const i = items[0]?.dataIndex;
                 if (i === undefined) return "";
                 const count = data.counts[i];
-                const delta = i > 0 ? data.values[i] - data.values[i - 1] : null;
+                const delta =
+                  i > 0 ? data.values[i] - data.values[i - 1] : null;
 
                 const lines = [`Jumlah transaksi: ${count}`];
                 if (delta !== null) {
                   if (delta > 0) lines.push(`▲ Naik: ${formatAngka(delta)} L`);
-                  else if (delta < 0) lines.push(`▼ Turun: ${formatAngka(Math.abs(delta))} L`);
+                  else if (delta < 0)
+                    lines.push(`▼ Turun: ${formatAngka(Math.abs(delta))} L`);
                   else lines.push(`▬ Flat`);
                 }
                 return lines;
@@ -2235,7 +2835,7 @@ function toggleSlide() {
             beginAtZero: true,
             ticks: {
               color: "#9fc4e0",
-              callback: v => formatAngka(v),
+              callback: (v) => formatAngka(v),
               font: { size: 10, family: "'JetBrains Mono', monospace" }
             },
             grid: {
@@ -2253,7 +2853,7 @@ function toggleSlide() {
   //    pilih TEMPAT PENGISIAN → otomatis kosongkan DEPARTEMEN
   function pasangFilterChart() {
     const deptSel = document.getElementById("filterDepartment");
-    const locSel  = document.getElementById("filterLocation");
+    const locSel = document.getElementById("filterLocation");
     const monthIn = document.getElementById("slideFilterMonth");
 
     deptSel?.addEventListener("change", () => {
@@ -2307,5 +2907,4 @@ function toggleSlide() {
   } else {
     init();
   }
-
 })();
