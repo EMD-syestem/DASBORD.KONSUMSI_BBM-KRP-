@@ -132,13 +132,21 @@
 <!-- PANEL FILTER FULL SCREEN -->
 <aside class="slide-panel" id="slidePanel" role="dialog" aria-label="Panel filter">
 
-  <div class="filter-panel-header">
-    <div>
-      <h2>CHART MONITORING KONSUMSI BBM KRP</h2>
-      <p>FUEL EFFICIENCY MONITORING SYSTEM</p>
-    </div>
-    <div class="filter-status">CONTROL FILTER</div>
+   <div class="filter-panel-header">
+  <div>
+    <h2>CHART MONITORING KONSUMSI BBM KRP</h2>
+    <p>FUEL EFFICIENCY MONITORING SYSTEM</p>
   </div>
+
+  <!-- ⬇️ GANTI .filter-status MENJADI BUTTON INI ⬇️ -->
+  <button type="button"
+          class="filter-download-btn"
+          id="chartDownloadBtn"
+          onclick="downloadChartExcel()">
+    <span class="dl-icon">📊</span>
+    <span>DOWNLOAD EXCEL</span>
+  </button>
+</div>
 
   <!-- TIGA DROPDOWN FILTER -->
   <div class="filter-control-grid">
